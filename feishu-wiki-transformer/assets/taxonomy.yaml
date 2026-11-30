@@ -1,0 +1,76 @@
+# 内置通用分类（三级兜底的第三级）
+# 仅当「用户未给 catalog」且「目标父节点下无子节点」时使用。
+# 这是封闭集：不得自行增删顶层目录；确需调整时列建议、等确认。
+
+version: 1
+
+categories:
+  - key: "00-导航"
+    code: NAV
+    scope: "索引页、入口、速查表"
+    index_views: [task, symptom, system, all]
+
+  - key: "10-产品与业务"
+    code: PRD
+    scope: "产品说明、业务规则、客户与市场、定价与套餐"
+    index_views: [task, system, all]
+
+  - key: "20-技术与研发"
+    code: DEV
+    scope: "架构、开发规范、接口、部署、运维、排障"
+    index_views: [task, symptom, system, all]
+
+  - key: "30-流程与规范"
+    code: SOP
+    scope: "操作流程、SOP、协作约定、模板"
+    index_views: [task, symptom, all]
+
+  - key: "40-制度与合规"
+    code: CMP
+    scope: "制度条款、合规要求、数据分级、权限规则"
+    index_views: [task, all]
+
+  - key: "50-参考与归档"
+    code: REF
+    scope: "术语、联系人、清单、历史归档、无法归类的兜底"
+    index_views: [system, all]
+
+# 文档类型 → 正文骨架
+# 骨架章节在 references/frontmatter-and-body.md；这里只登记判定信号。
+types:
+  - code: howto
+    label: 操作指南
+    signal: "读者要去执行一串动作"
+    must_have: [结论, 适用与不适用, 操作步骤, 验证是否成功, 相关文档]
+
+  - code: troubleshooting
+    label: 排障
+    signal: "读者已经出错了，要找原因"
+    must_have: [结论, 适用与不适用, 快速判断, 操作步骤, 报错对照, 相关文档]
+
+  - code: reference
+    label: 参考
+    signal: "读者要查一个值、一个字段、一份清单"
+    must_have: [结论, 参数表或清单, 注意事项, 相关文档]
+
+  - code: policy
+    label: 制度
+    signal: "读者要判断某件事能不能做"
+    must_have: [结论, 规则条款, 适用范围, 例外, 相关文档]
+
+  - code: faq
+    label: 问答
+    signal: "读者带着具体问题来找答案"
+    must_have: [问题列表, 每题短答, 相关文档]
+
+# 分类判定阈值
+thresholds:
+  # 同一分类下达到该篇数且能自然分组时，才开子目录
+  subdir_min_docs: 8
+  # 最大层级：分类 / 子分类 / 文档
+  max_depth: 3
+  # 子目录合并后不足该篇数时，提回上级并删空目录
+  subdir_collapse_below: 2
+
+# ID 序号前缀取自上面的 code；序号由 catalog.json 的 id_seq 维护
+id_format: "KB-{code}-{seq:03d}"

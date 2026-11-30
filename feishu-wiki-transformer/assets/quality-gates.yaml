@@ -1,0 +1,71 @@
+# 产物质量阈值
+# 由 scripts/merge_catalog.py --check --lint 与 sops/07-acceptance.md 共同使用。
+# 改这些值等于改「什么算合格」，属于刻意的人工关口，不要让脚本自动调整。
+
+version: 1
+
+# ---- summary ----
+summary:
+  max_chars: 120          # 超过则很可能是目录而非摘要
+  min_chars: 15           # 太短说明没说清问题
+  # 同分类内 summary 前缀重复率超过此值，说明模板化、无区分度
+  max_prefix_dup_ratio: 0.5
+  prefix_len: 8           # 取前 N 字判断前缀重复
+  # 必须出现至少一个「对象词」，否则读者不知道讲的是谁的事
+  require_object_term: true
+
+# ---- aliases ----
+aliases:
+  min_count: 3
+  # 至少覆盖两类入口：报错原文 / 口语 / 英文或缩写
+  min_categories: 2
+  # 视为同一入口的近似写法（只算一条覆盖）
+  near_dup_ratio: 0.8
+
+# ---- 标题 ----
+title:
+  max_chars: 40           # 飞书节点标题可读性
+  import_name_max: 27     # docx_builtin_import 的 file_name 硬限制
+  banned_words: [其他, 说明, 概述, 补充, 杂项, 未分类, 临时, 新建文档]
+  banned_patterns:
+    - "^问题\\s*\\d+$"
+    - "^文档\\s*[A-Z0-9]+$"
+    - "^\\d+$"
+
+# ---- 正文结构 ----
+body:
+  max_h2: 8               # 超过说明内容过杂，应拆篇
+  h2_banned_words: [其他, 说明, 概述, 补充, 杂项, 附录]
+  h2_banned_ratio: 0.3    # 含泛词的 H2 占比超过此值即不达标
+  max_paragraph_lines: 5
+  # 节首句不得以这些词开头（脱离上下文后无意义）
+  section_lead_banned:
+    - 以上
+    - 上述
+    - 接下来
+    - 然后我们
+    - 如前所述
+
+# ---- 表格 ----
+table:
+  max_columns: 6
+  max_rows: 15
+  total_width: 720        # 飞书表格总宽
+  min_col_width: 80
+  max_col_width: 360
+  max_cell_chars: 80      # 超过应改为列表
+
+# ---- 索引与 catalog ----
+index:
+  # 每篇至少出现在一个索引页
+  min_index_refs: 1
+  # 索引页单表行数上限，超过按分类拆页
+  max_rows_per_table: 60
+
+catalog:
+  # 每批新增篇数达到此值时，S7 的检索抽测必需
+  retrieval_test_min_batch: 20
+  retrieval_test_queries: 10
+  top1_pass_ratio: 0.7
+  first_screen_pass_ratio: 0.9
+  max_sections_to_answer: 2
